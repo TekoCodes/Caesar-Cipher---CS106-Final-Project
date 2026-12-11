@@ -77,22 +77,25 @@
 
 ## 2. Structure Chart
 ```
-                         +--------+
-                         |  main  |
-                         +---+----+
-      +----------------+-----+----------+-----------+
-      |                |                |           |
-+-----+----------+ +---+---------+ +----+----+ +----+----+
-|is_valid_message| | is_valid_key| | encrypt | | decrypt |
-+----------------+ +-------------+ +---------+ +----+----+
-                                        ^           |
-                                        +-----------+
-                                      decrypt calls encrypt(-key)
+                                  +-------+
+                                  |  run  |
+                                  +---+---+
+     +-------------+--------------+---+-----------+------------------+
+     |             |              |               |                  |
++----+------+ +----+-------+ +----+-----+ +-------+--------+ +-------+--------+
+|read_choice| |read_message| | read_key | |encrypt/decrypt | | display_result |
++----+------+ +----+-------+ +----+-----+ +-------+--------+ +----------------+
+     |             |              |               |
+ show_menu,     _read +        _read +       _shift_text
+ _read +     is_valid_message is_valid_key        |
+ is_valid_choice                             _shift_char
 
  Data passed:
- main -> is_valid_message : message      -> True/False
- main -> is_valid_key     : key          -> True/False
- main -> encrypt/decrypt  : message, key -> result
+ read_choice  -> run : choice (1, 2 or 3)
+ read_message -> run : message
+ read_key     -> run : key (int)
+ run -> encrypt/decrypt : message, key  -> result
+ run -> display_result  : label, result
 ```
 
 ---
@@ -100,53 +103,38 @@
 ## 3. Pseudo Code
 
 ```
+FUNCTION shift_char(ch, shift)
+    IF ch is between 'A' and 'Z' THEN base = 'A'
+    ELSE IF ch is between 'a' and 'z' THEN base = 'a'
+    ELSE RETURN ch
+    RETURN letter at (ch - base + shift) mod 26 from base
+END FUNCTION
+
 FUNCTION encrypt(message, key)
-    result = ""
-    FOR each ch IN message
-        IF ch is uppercase THEN
-            result = result + letter shifted by key from 'A' (mod 26)
-        ELSE IF ch is lowercase THEN
-            result = result + letter shifted by key from 'a' (mod 26)
-        ELSE
-            result = result + ch
-        END IF
-    END FOR
-    RETURN result
+    RETURN shift_char applied to every character with +key
 END FUNCTION
 
 FUNCTION decrypt(message, key)
-    RETURN encrypt(message, -key)
+    RETURN shift_char applied to every character with -key
 END FUNCTION
 
-FUNCTION is_valid_key(text)
-    IF text is not made of digits only THEN RETURN false
-    key = integer(text)
-    IF key >= 1 AND key <= 25 THEN RETURN true
-    RETURN false
+FUNCTION read(prompt, is_valid, error)
+    LOOP
+        INPUT text
+        IF is_valid(text) THEN RETURN text
+        DISPLAY error
+    END LOOP
 END FUNCTION
 
-MAIN
-    REPEAT
-        DISPLAY "1. Encrypt a message"
-        DISPLAY "2. Decrypt a message"
-        INPUT choice
-        IF choice is not 1 or 2 THEN DISPLAY error
-    UNTIL choice is 1 or 2
-
-    REPEAT
-        INPUT message
-        IF message is empty THEN DISPLAY error
-    UNTIL message is not empty
-
-    REPEAT
-        INPUT key
-        IF NOT is_valid_key(key) THEN DISPLAY error
-    UNTIL key is valid
-
-    IF choice = 1 THEN
-        DISPLAY encrypt(message, key)
-    ELSE
-        DISPLAY decrypt(message, key)
-    END IF
-END MAIN
+FUNCTION run
+    LOOP
+        DISPLAY menu (1 Encrypt, 2 Decrypt, 3 Exit)
+        choice = read("Enter your choice", is_valid_choice)
+        IF choice = 3 THEN DISPLAY "Goodbye." and STOP
+        message = read("Enter the message", is_valid_message)
+        key     = read("Enter the key (1-25)", is_valid_key)
+        IF choice = 1 THEN DISPLAY encrypt(message, key)
+        ELSE DISPLAY decrypt(message, key)
+    END LOOP
+END FUNCTION
 ```

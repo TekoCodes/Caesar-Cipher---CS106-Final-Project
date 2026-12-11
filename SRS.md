@@ -3,11 +3,13 @@
 CS106 Software Engineering - Fall 2026 - Pharos University
 
 Team members:
-1. ...
-2. ...
-3. ...
-4. ...
-5. ...
+| # | Name | ID |
+|---|---|---|
+| 1 | Ahmed Alaa Belal | 202500781 |
+| 2 | Ammar Yasser | 202501967 |
+| 3 | Tarek Nasser | 202504900 |
+| 4 | Mohamed Shehata Hassan | 202502196 |
+| 5 | Youssef Maher | 202501655 |
 
 ---
 
@@ -33,7 +35,7 @@ The system is a small console program written in Python. The user chooses to enc
 A standalone program. It doesn't need internet, files, or a database.
 
 ### 2.2 Product Functions
-- Show a menu with two choices (Encrypt / Decrypt).
+- Show a menu with three choices (Encrypt / Decrypt / Exit).
 - Read a message and a key from the user.
 - Check the input and show an error if it's wrong.
 - Encrypt or decrypt the message and show the result.
@@ -50,8 +52,8 @@ Any computer with Python 3 installed (Windows, Linux, or Mac).
 
 | Story Card 1 – Show Menu |
 |---|
-| **As a** user, **I want** to see two choices when the program starts **so that** I can pick encrypt or decrypt. |
-| **Acceptance:** the menu shows "1. Encrypt a message" and "2. Decrypt a message". Any other input shows an error and asks again. |
+| **As a** user, **I want** to see a menu when the program starts **so that** I can pick encrypt, decrypt or exit. |
+| **Acceptance:** the menu shows "1. Encrypt a message.", "2. Decrypt a message." and "3. Exit.". Any other input shows an error and asks again. After each result the menu shows again until the user picks Exit. |
 | **Priority:** High |
 
 | Story Card 2 – Encrypt Message |

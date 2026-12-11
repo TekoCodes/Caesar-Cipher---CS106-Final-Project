@@ -1,6 +1,8 @@
 import unittest
 import time
-from caesar import encrypt, decrypt, is_valid_message, is_valid_key
+from caesar import (encrypt, decrypt, is_valid_message, is_valid_key,
+                    is_valid_choice, run, MSG_BAD_CHOICE, MSG_EMPTY_MESSAGE,
+                    MSG_BAD_KEY)
 
 
 class TestCaesar(unittest.TestCase):
@@ -48,6 +50,29 @@ class TestCaesar(unittest.TestCase):
         self.assertFalse(is_valid_key("abc"))
         self.assertFalse(is_valid_key("3.5"))
         self.assertFalse(is_valid_key(""))
+
+    def test_valid_choice(self):
+        self.assertTrue(is_valid_choice("1"))
+        self.assertTrue(is_valid_choice("3"))
+        self.assertFalse(is_valid_choice("4"))
+        self.assertFalse(is_valid_choice("a"))
+
+    def test_run_retries_then_encrypts(self):
+        # wrong choice, empty message, bad key, then good input, then exit
+        answers = iter(["5", "1", "", "HELLO", "0", "3", "3"])
+        printed = []
+        run(lambda prompt: next(answers), printed.append)
+        self.assertIn(MSG_BAD_CHOICE, printed)
+        self.assertIn(MSG_EMPTY_MESSAGE, printed)
+        self.assertIn(MSG_BAD_KEY, printed)
+        self.assertIn("Encrypted message: KHOOR", printed)
+        self.assertEqual(printed[-1], "Goodbye.")
+
+    def test_run_decrypts(self):
+        answers = iter(["2", "KHOOR", "3", "3"])
+        printed = []
+        run(lambda prompt: next(answers), printed.append)
+        self.assertIn("Original message: HELLO", printed)
 
     def test_long_message_speed(self):
         msg = "Hello World " * 100000
